@@ -120,9 +120,9 @@ dmypy.json
 *~
 .DS_Store
 
-# Data files (optionally keep raw data excluded)
-data/raw/*.csv
-data/processed/*.csv
+# # Data files (optionally keep raw data excluded)
+# data/raw/*.csv
+# data/processed/*.csv
 
 # Temporary files
 *.tmp

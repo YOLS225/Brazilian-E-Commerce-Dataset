@@ -1,537 +1,591 @@
-# 🚀 Guide de Configuration - Analyse E-Commerce Brésilien Olist
+# 📊 Plan d'Analyse Détaillé - Olist E-Commerce
 
-Ce guide vous accompagne étape par étape pour configurer et exécuter le projet d'analyse du dataset Olist.
-
----
-
-## 📋 Prérequis
-
-Avant de commencer, assurez-vous d'avoir les éléments suivants installés sur votre machine :
-
-- **Python 3.8+** ou supérieur
-- **Git** pour la gestion de version
-- **pip** (gestionnaire de paquets Python)
-- **Terminal/Command Prompt** ou IDE (VSCode, PyCharm, etc.)
-
-### Vérifier l'installation
-
-```bash
-# Vérifier Python
-python --version
-# ou
-python3 --version
-
-# Vérifier pip
-pip --version
-
-# Vérifier Git
-git status
-```
+Guide complet des étapes d'analyse et du nettoyage des données pour le projet Olist.
 
 ---
 
-## 📁 Structure du Projet
+## 📋 Table des matières
 
-```
-brazilian-ecommerce-analysis/
-│
-├── data/                           # Données du projet
-│   ├── raw/                        # Données brutes (originales)
-│   └── processed/                  # Données nettoyées/traitées
-│
-├── notebooks/                      # Notebooks Jupyter pour analyses
-│   ├── 01_data_cleaning.ipynb     # Nettoyage des données
-│   ├── 02_exploratory_analysis.ipynb
-│   ├── 03_sales_analysis.ipynb
-│   ├── 04_customer_analysis.ipynb
-│   ├── 05_delivery_analysis.ipynb
-│   └── 06_reviews_analysis.ipynb
-│
-├── sql/                            # Scripts SQL
-│   ├── schema.sql                  # Structure des tables
-│   └── analysis_queries.sql        # Requêtes d'analyse
-│
-├── images/                         # Visualisations & charts
-│
-├── reports/                        # Rapports et insights
-│
-├── requirements.txt                # Dépendances Python
-├── .gitignore                      # Fichiers à ignorer dans Git
-├── README.md                       # Documentation principale
-└── SETUP_GUIDE.md                 # Ce fichier
-```
+1. [Préparation des données](#préparation-des-données)
+2. [Nettoyage des données](#nettoyage-des-données)
+3. [Analyse exploratoire](#analyse-exploratoire)
+4. [Analyses métier](#analyses-métier)
+5. [Visualisations](#visualisations)
+6. [Insights finaux](#insights-finaux)
 
 ---
 
-## 🔧 Installation et Configuration
+## 🚀 Préparation des données
 
-### **Étape 1 : Cloner ou Accéder au Projet**
+### Phase 1 : Chargement et Inspection
 
-```bash
-# Si vous clonez le projet
-git clone https://github.com/YOLS225/brazilian-ecommerce-analysis.git
-cd brazilian-ecommerce-analysis
+#### Notebook : `01_data_cleaning.ipynb`
 
-# Ou accédez au dossier existant
-cd "/Users/Yoann/YOANN_DEV/Brazilian E-Commerce Dataset"
-```
+**Objectif** : Charger les données et comprendre leur structure
 
-### **Étape 2 : Créer un Environnement Virtuel**
+**Étapes** :
 
-Un environnement virtuel isole les dépendances du projet de votre système.
+1. **Charger les fichiers CSV**
+   ```python
+   import pandas as pd
+   import numpy as np
+   
+   # Charger les datasets
+   df_customers = pd.read_csv('data/raw/olist_customers_dataset.csv')
+   df_reviews = pd.read_csv('data/raw/olist_order_reviews_dataset.csv')
+   df_sellers = pd.read_csv('data/raw/olist_sellers_dataset.csv')
+   ```
 
-**Sur macOS/Linux :**
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+2. **Afficher les informations basiques**
+   ```python
+   # Dimensions
+   print(f"Clients: {df_customers.shape}")
+   print(f"Avis: {df_reviews.shape}")
+   print(f"Vendeurs: {df_sellers.shape}")
+   
+   # Colonnes
+   print(df_customers.columns.tolist())
+   print(df_reviews.columns.tolist())
+   print(df_sellers.columns.tolist())
+   ```
 
-**Sur Windows :**
-```cmd
-python -m venv venv
-venv\Scripts\activate
-```
+3. **Premiers aperçus**
+   ```python
+   print(df_customers.head())
+   print(df_customers.info())
+   print(df_customers.describe())
+   ```
 
-Vous devriez voir `(venv)` au début de votre ligne de commande.
+4. **Diagnostiquer les valeurs manquantes**
+   ```python
+   # Compter les NaN par colonne
+   print(df_customers.isnull().sum())
+   print(df_reviews.isnull().sum())
+   print(df_sellers.isnull().sum())
+   
+   # Pourcentage de manquants
+   print((df_customers.isnull().sum() / len(df_customers) * 100).round(2))
+   ```
 
-### **Étape 3 : Installer les Dépendances**
-
-```bash
-# Mettre à jour pip
-pip install --upgrade pip
-
-# Installer toutes les dépendances
-pip install -r requirements.txt
-```
-
-⏱️ Cette étape peut prendre 5-10 minutes selon votre connexion.
-
-### **Étape 4 : Organiser les Données**
-
-```bash
-# Créer les dossiers nécessaires
-mkdir -p data/raw data/processed images
-
-# Placer les fichiers CSV dans data/raw
-# - olist_customers_dataset.csv
-# - olist_order_reviews_dataset.csv
-# - olist_sellers_dataset.csv
-# (et autres fichiers Olist)
-```
-
----
-
-## 📊 Démarrer l'Analyse
-
-### **Lancer Jupyter Notebook**
-
-```bash
-# Assurez-vous que l'environnement virtuel est activé
-jupyter notebook
-```
-
-Cela ouvrira une interface web à `http://localhost:8888`
-
-### **Lancer JupyterLab (Alternative)**
-
-```bash
-jupyter lab
-```
-
-### **Accéder aux Notebooks**
-
-1. Ouvrez la page d'accueil Jupyter
-2. Naviguez vers le dossier `notebooks/`
-3. Ouvrez les fichiers `.ipynb` dans l'ordre :
-   - `01_data_cleaning.ipynb` → Nettoyage
-   - `02_exploratory_analysis.ipynb` → Exploration
-   - `03_sales_analysis.ipynb` → Analyse des ventes
-   - Et ainsi de suite...
+5. **Types de données**
+   ```python
+   # Vérifier les types
+   print(df_customers.dtypes)
+   print(df_reviews.dtypes)
+   print(df_sellers.dtypes)
+   ```
 
 ---
 
-## 🗄️ Configuration PostgreSQL (Optionnel)
+## 🧹 Nettoyage des données
 
-Si vous souhaitez utiliser PostgreSQL pour l'analyse SQL :
+### Phase 2 : Gestion des anomalies
 
-### **Installer PostgreSQL**
-
-**macOS (avec Homebrew) :**
-```bash
-brew install postgresql
-brew services start postgresql
-```
-
-**Windows :**
-Télécharger depuis [postgresql.org](https://www.postgresql.org/download/windows/)
-
-**Linux (Ubuntu/Debian) :**
-```bash
-sudo apt-get install postgresql postgresql-contrib
-```
-
-### **Créer une Base de Données**
-
-```bash
-# Se connecter à PostgreSQL
-psql -U postgres
-
-# Créer une base de données
-CREATE DATABASE olist_ecommerce;
-\c olist_ecommerce
-
-# Exécuter le script de schéma
-\i sql/schema.sql
-
-# Quitter
-\q
-```
-
-### **Charger les Données**
-
-```bash
-# Depuis le dossier du projet
-psql -U postgres -d olist_ecommerce -f sql/load_data.sql
-```
-
-### **Exécuter les Requêtes d'Analyse**
-
-```bash
-psql -U postgres -d olist_ecommerce -f sql/analysis_queries.sql
-```
-
----
-
-## 🐍 Utilisation de Python en Ligne de Commande
-
-### **Créer un Script Python**
-
-Créez un fichier `analysis.py` :
+#### **2.1 Valeurs manquantes**
 
 ```python
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
+# Identifier les stratégies de remplissage
+# Stratégie 1 : Suppression si > 30% de manquants
+threshold = 0.3
+df_customers = df_customers.loc[:, (df_customers.isnull().sum() / len(df_customers)) < threshold]
 
-# Charger les données
-customers = pd.read_csv('data/raw/olist_customers_dataset.csv')
-reviews = pd.read_csv('data/raw/olist_order_reviews_dataset.csv')
+# Stratégie 2 : Remplissage pour certaines colonnes
+df_customers['missing_column'] = df_customers['missing_column'].fillna('Unknown')
 
-# Afficher les dimensions
-print(f"Clients: {customers.shape}")
-print(f"Avis: {reviews.shape}")
+# Stratégie 3 : Remplissage par médiane/moyenne (données numériques)
+df_customers['numeric_col'] = df_customers['numeric_col'].fillna(df_customers['numeric_col'].median())
 
-# Premiers aperçus
-print("\nClients:")
-print(customers.head())
-
-print("\nAvis:")
-print(reviews.head())
-```
-
-### **Exécuter le Script**
-
-```bash
-python analysis.py
-```
-
----
-
-## 📈 Commandes Utiles
-
-### **Gestion de l'Environnement**
-
-```bash
-# Afficher les paquets installés
-pip list
-
-# Sauvegarder les dépendances actuelles
-pip freeze > requirements.txt
-
-# Désactiver l'environnement virtuel
-deactivate
-```
-
-### **Jupyter**
-
-```bash
-# Arrêter Jupyter
-Ctrl + C
-
-# Créer un nouveau notebook
-# Depuis l'interface web : New → Python 3
-
-# Exporter un notebook
-jupyter nbconvert --to html notebooks/01_data_cleaning.ipynb
-jupyter nbconvert --to pdf notebooks/01_data_cleaning.ipynb
-```
-
-### **Git**
-
-```bash
-# Vérifier le statut
-git status
-
-# Ajouter les changements
-git add .
-
-# Commiter
-git commit -m "Description des changements"
-
-# Pousser vers le serveur
-git push origin main
-```
-
----
-
-## 🔍 Dépannage
-
-### **Problème : "command not found: python"**
-
-**Solution :**
-```bash
-# Essayez python3 au lieu de python
-python3 --version
-python3 -m venv venv
-```
-
-### **Problème : "ModuleNotFoundError: No module named 'pandas'"**
-
-**Solution :**
-```bash
-# Vérifiez que l'environnement est activé (voir "venv" en début de ligne)
-# Réinstallez les dépendances
-pip install -r requirements.txt
-```
-
-### **Problème : Jupyter ne démarre pas**
-
-**Solution :**
-```bash
-# Réinstallez Jupyter
-pip uninstall jupyter -y
-pip install jupyter jupyterlab
-
-# Lancez avec :
-jupyter notebook --ip=localhost --port=8888
-```
-
-### **Problème : Port 8888 déjà utilisé**
-
-**Solution :**
-```bash
-# Utiliser un port différent
-jupyter notebook --port=8889
-```
-
-### **Problème : Les fichiers CSV ne se chargent pas**
-
-**Vérifications :**
-- ✅ Les fichiers sont dans `data/raw/`
-- ✅ Les chemins dans le code sont corrects
-- ✅ Les noms de fichiers correspondent exactement
-- ✅ Les permissions d'accès sont OK
-
----
-
-## 📊 Analyse des Données - Quickstart
-
-### **Charger et Explorez les Données**
-
-```python
-import pandas as pd
-
-# Charger les données
-df_customers = pd.read_csv('data/raw/olist_customers_dataset.csv')
-df_reviews = pd.read_csv('data/raw/olist_order_reviews_dataset.csv')
-df_sellers = pd.read_csv('data/raw/olist_sellers_dataset.csv')
-
-# Dimensions
-print(df_customers.shape)  # Nombre de lignes et colonnes
-
-# Colonnes
-print(df_customers.columns)
-
-# Premiers aperçus
-print(df_customers.head())
-
-# Infos
-print(df_customers.info())
-
-# Statistiques descriptives
-print(df_customers.describe())
-```
-
-### **Nettoyage de Base**
-
-```python
-# Valeurs manquantes
+# Afficher le résultat
 print(df_customers.isnull().sum())
+```
+
+#### **2.2 Doublons**
+
+```python
+# Détecter les doublons
+print(f"Doublons détectés: {df_customers.duplicated().sum()}")
+
+# Afficher les doublons
+print(df_customers[df_customers.duplicated()])
 
 # Supprimer les doublons
 df_customers = df_customers.drop_duplicates()
-
-# Convertir les dates
-df_reviews['review_creation_date'] = pd.to_datetime(df_reviews['review_creation_date'])
+print(f"Après suppression: {len(df_customers)} lignes")
 ```
 
-### **Visualisations Simples**
+#### **2.3 Colonnes de dates**
 
 ```python
+# Convertir en datetime
+df_reviews['review_creation_date'] = pd.to_datetime(df_reviews['review_creation_date'])
+df_reviews['review_answer_timestamp'] = pd.to_datetime(df_reviews['review_answer_timestamp'])
+
+# Extraire des composantes temporelles
+df_reviews['review_month'] = df_reviews['review_creation_date'].dt.month
+df_reviews['review_year'] = df_reviews['review_creation_date'].dt.year
+df_reviews['review_dayofweek'] = df_reviews['review_creation_date'].dt.dayofweek
+
+print(df_reviews.dtypes)
+```
+
+#### **2.4 Standardisation des formats**
+
+```python
+# Nettoyage des espaces
+df_customers['customer_city'] = df_customers['customer_city'].str.strip()
+df_customers['customer_state'] = df_customers['customer_state'].str.strip()
+
+# Conversion en minuscules (si approprié)
+df_customers['customer_state'] = df_customers['customer_state'].str.upper()
+
+# Vérifier les valeurs uniques suspectes
+print(df_customers['customer_state'].unique())
+```
+
+#### **2.5 Valeurs aberrantes**
+
+```python
+# Identifier les outliers (scores de reviews)
+print(df_reviews['review_score'].describe())
+print(df_reviews['review_score'].value_counts().sort_index())
+
+# Filtrer les valeurs invalides
+print(f"Scores invalides: {(df_reviews['review_score'] < 1) | (df_reviews['review_score'] > 5)}")
+
+# Garder ou traiter les outliers
+# Dans ce cas: les scores 1-5 sont valides
+```
+
+#### **2.6 Validation finale**
+
+```python
+# Checklist de nettoyage
+print("=== RAPPORT DE NETTOYAGE ===")
+print(f"✓ Clients: {len(df_customers)} lignes, {df_customers.isnull().sum().sum()} NaN restants")
+print(f"✓ Avis: {len(df_reviews)} lignes, {df_reviews.isnull().sum().sum()} NaN restants")
+print(f"✓ Vendeurs: {len(df_sellers)} lignes, {df_sellers.isnull().sum().sum()} NaN restants")
+
+# Sauvegarder les données nettoyées
+df_customers.to_csv('data/processed/customers_cleaned.csv', index=False)
+df_reviews.to_csv('data/processed/reviews_cleaned.csv', index=False)
+df_sellers.to_csv('data/processed/sellers_cleaned.csv', index=False)
+print("✓ Données nettoyées sauvegardées dans data/processed/")
+```
+
+---
+
+## 🔍 Analyse Exploratoire
+
+### Phase 3 : Exploration EDA
+
+#### Notebook : `02_exploratory_analysis.ipynb`
+
+**Objectif** : Comprendre les distributions et relations entre variables
+
+#### **3.1 Analyses univariées**
+
+```python
+# CUSTOMERS
+print("=== CUSTOMERS ===")
+print(f"Total de clients: {df_customers.shape[0]}")
+print(f"États uniques: {df_customers['customer_state'].nunique()}")
+print(f"Villes uniques: {df_customers['customer_city'].nunique()}")
+
+# REVIEWS
+print("\n=== REVIEWS ===")
+print(f"Total d'avis: {df_reviews.shape[0]}")
+print("\nDistribution des scores:")
+print(df_reviews['review_score'].value_counts().sort_index())
+print(f"Score moyen: {df_reviews['review_score'].mean():.2f}")
+
+# SELLERS
+print("\n=== SELLERS ===")
+print(f"Total de vendeurs: {df_sellers.shape[0]}")
+print(f"États uniques: {df_sellers['seller_state'].nunique()}")
+print(f"Villes uniques: {df_sellers['seller_city'].nunique()}")
+```
+
+#### **3.2 Analyses bivariées**
+
+```python
+# Relation entre caractéristiques
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Définir le style
-sns.set_style("whitegrid")
-
-# Distribution des notes d'avis
-plt.figure(figsize=(10, 6))
-df_reviews['review_score'].value_counts().sort_index().plot(kind='bar', color='skyblue')
-plt.title('Distribution des Notes d\'Avis Clients')
-plt.xlabel('Score')
-plt.ylabel('Nombre d\'Avis')
+# État vs nombre de clients
+fig, ax = plt.subplots(figsize=(12, 6))
+df_customers['customer_state'].value_counts().plot(kind='bar', ax=ax)
+ax.set_title('Nombre de clients par état')
+ax.set_xlabel('État')
+ax.set_ylabel('Nombre de clients')
 plt.tight_layout()
-plt.savefig('images/review_distribution.png', dpi=300)
+plt.savefig('images/customers_by_state.png', dpi=300)
+plt.show()
+
+# Distribution des notes
+fig, ax = plt.subplots(figsize=(10, 6))
+df_reviews['review_score'].value_counts().sort_index().plot(kind='bar', ax=ax, color='skyblue')
+ax.set_title('Distribution des notes d\'avis')
+ax.set_xlabel('Score')
+ax.set_ylabel('Nombre d\'avis')
+plt.tight_layout()
+plt.savefig('images/review_score_distribution.png', dpi=300)
+plt.show()
+```
+
+#### **3.3 Analyse de corrélation**
+
+```python
+# Créer une matrice de corrélation (données numériques)
+numeric_cols = df_reviews[['review_score']].select_dtypes(include=[np.number])
+correlation_matrix = numeric_cols.corr()
+
+# Visualiser
+sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', center=0)
+plt.title('Matrice de corrélation - Reviews')
+plt.tight_layout()
+plt.savefig('images/correlation_matrix.png', dpi=300)
 plt.show()
 ```
 
 ---
 
-## 📝 Documenter Votre Travail
+## 📈 Analyses Métier
 
-### **Convention de Nommage pour les Notebooks**
+### Phase 4 : Questions métier importantes
 
-```
-01_tache_principale.ipynb
-02_tache_principal.ipynb
-...
-```
+#### Notebook : `03_sales_analysis.ipynb` à `06_reviews_analysis.ipynb`
 
-### **Structure d'un Notebook**
+---
 
-```markdown
-# Titre du Notebook
-## Objectif
-- Liste des objectifs
+### **Analyse 1 : Distribution des Clients**
 
-## Étapes
-### 1. Charger les données
-...
+```python
+# 📍 Répartition géographique
+state_customers = df_customers['customer_state'].value_counts()
+print("Top 10 États avec le plus de clients:")
+print(state_customers.head(10))
 
-### 2. Nettoyer
-...
+# Visualisation
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
 
-### 3. Analyser
-...
+state_customers.head(10).plot(kind='barh', ax=ax1, color='steelblue')
+ax1.set_title('Top 10 États - Nombre de clients')
 
-## Conclusions
-- Insight 1
-- Insight 2
-```
+state_customers.plot(kind='pie', ax=ax2, autopct='%1.1f%%')
+ax2.set_title('Répartition des clients par État')
 
-### **Exporter les Résultats**
-
-```bash
-# Exporter en HTML
-jupyter nbconvert --to html notebooks/01_data_cleaning.ipynb
-
-# Exporter en PDF (nécessite xvfb-run sur Linux)
-jupyter nbconvert --to pdf notebooks/01_data_cleaning.ipynb
-
-# Exporter en Markdown
-jupyter nbconvert --to markdown notebooks/01_data_cleaning.ipynb
+plt.tight_layout()
+plt.savefig('images/customer_distribution.png', dpi=300)
+plt.show()
 ```
 
 ---
 
-## 🎯 Objectifs d'Analyse
+### **Analyse 2 : Performance des Vendeurs**
 
-Ce projet permet de répondre à plusieurs questions métier :
+```python
+# 🏆 Vendeurs les plus actifs
+seller_counts = df_sellers['seller_state'].value_counts()
+print("Top 10 États avec le plus de vendeurs:")
+print(seller_counts.head(10))
 
-### **Ventes**
-- 📈 Évolution mensuelle du chiffre d'affaires
-- 🏆 Catégories les plus performantes
-- 💰 Produits générant le plus de revenus
+# Analyse par ville
+seller_cities = df_sellers['seller_city'].value_counts()
+print("\nTop 15 Villes avec le plus de vendeurs:")
+print(seller_cities.head(15))
 
-### **Clients**
-- 🛍️ Panier moyen par client
-- 👥 Comportements d'achat
-- 📍 Distribution géographique
-
-### **Logistique**
-- ⏱️ Délais moyens de livraison
-- 🚚 Impact des retards sur la satisfaction
-- 🗺️ Performance par région
-
-### **Satisfaction**
-- ⭐ Distribution des notes
-- 😞 Facteurs d'insatisfaction
-- 📉 Corrélation délai/satisfaction
-
-### **Vendeurs**
-- 🏅 Top vendeurs par chiffre d'affaires
-- 🌟 Vendeurs mieux notés
-- 💎 Qualité de service
+# Visualisation
+fig, ax = plt.subplots(figsize=(12, 6))
+seller_counts.head(10).plot(kind='bar', ax=ax, color='coral')
+ax.set_title('Top 10 États avec le plus de vendeurs')
+ax.set_xlabel('État')
+ax.set_ylabel('Nombre de vendeurs')
+plt.tight_layout()
+plt.savefig('images/sellers_by_state.png', dpi=300)
+plt.show()
+```
 
 ---
 
-## 🔗 Ressources Utiles
+### **Analyse 3 : Satisfaction Client (Scores d'Avis)**
 
-### **Documentation**
-- [Pandas Documentation](https://pandas.pydata.org/)
-- [Matplotlib Guide](https://matplotlib.org/)
-- [Seaborn Tutorial](https://seaborn.pydata.org/)
-- [Jupyter Documentation](https://jupyter.org/)
-- [PostgreSQL Docs](https://www.postgresql.org/docs/)
+```python
+# ⭐ Distribution des scores
+score_counts = df_reviews['review_score'].value_counts().sort_index()
+print("Distribution des notes d'avis:")
+print(score_counts)
+print(f"\nNote moyenne: {df_reviews['review_score'].mean():.2f}/5")
+print(f"Médiane: {df_reviews['review_score'].median():.2f}/5")
 
-### **Tutoriels**
-- [Real Python - Pandas](https://realpython.com/learning-paths/pandas-data-science/)
-- [DataCamp - Data Analysis](https://www.datacamp.com/)
-- [Kaggle - Datasets & Notebooks](https://www.kaggle.com/)
+# Clients satisfaits (4-5 étoiles) vs insatisfaits (1-3 étoiles)
+satisfied = df_reviews[df_reviews['review_score'] >= 4].shape[0]
+unsatisfied = df_reviews[df_reviews['review_score'] < 4].shape[0]
 
-### **Communautés**
-- Stack Overflow - Tag: `pandas`, `jupyter`
-- r/datascience
-- r/MachineLearning
+print(f"\nClients satisfaits (4-5 ★): {satisfied} ({satisfied/len(df_reviews)*100:.1f}%)")
+print(f"Clients insatisfaits (1-3 ★): {unsatisfied} ({unsatisfied/len(df_reviews)*100:.1f}%)")
 
----
+# Visualisation
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
-## ✅ Checklist de Démarrage
+score_counts.plot(kind='bar', ax=ax1, color=['#d62728', '#ff7f0e', '#ffdd57', '#90ee90', '#2ca02c'])
+ax1.set_title('Distribution des Notes d\'Avis')
+ax1.set_xlabel('Score')
+ax1.set_ylabel('Nombre d\'avis')
 
-- [ ] Python 3.8+ installé
-- [ ] Git configuré
-- [ ] Environnement virtuel créé et activé
-- [ ] Dépendances installées (`pip install -r requirements.txt`)
-- [ ] Fichiers CSV placés dans `data/raw/`
-- [ ] Dossiers `data/processed` et `images` créés
-- [ ] Jupyter lancé avec succès
-- [ ] Premier notebook exécuté
-- [ ] Données chargées sans erreur
+satisfaction = pd.Series([unsatisfied, satisfied], index=['Insatisfaits (1-3 ★)', 'Satisfaits (4-5 ★)'])
+satisfaction.plot(kind='pie', ax=ax2, autopct='%1.1f%%', colors=['#ff6b6b', '#51cf66'])
+ax2.set_title('Satisfaction Client Global')
 
----
-
-## 📞 Support
-
-En cas de problème :
-
-1. **Consultez le fichier README.md** pour les informations générales
-2. **Vérifiez que toutes les étapes ont été suivies**
-3. **Cherchez l'erreur exacte** dans la documentation Python/Jupyter
-4. **Testez avec les exemples fournis** (copier-coller pour vérifier)
-5. **Consultez Stack Overflow** avec votre message d'erreur exact
+plt.tight_layout()
+plt.savefig('images/customer_satisfaction.png', dpi=300)
+plt.show()
+```
 
 ---
 
-## 🎓 Prochaines Étapes
+### **Analyse 4 : Évolution Temporelle**
 
-1. ✅ Parcourir le notebook `01_data_cleaning.ipynb`
-2. ✅ Exécuter les analyses dans `02_exploratory_analysis.ipynb`
-3. ✅ Créer vos propres questions métier
-4. ✅ Documenter vos trouvailles
-5. ✅ Partager vos insights
+```python
+# 📅 Tendances temporelles
+df_reviews['month'] = df_reviews['review_creation_date'].dt.to_period('M')
+reviews_by_month = df_reviews.groupby('month').size()
+
+print("Nombre d'avis par mois:")
+print(reviews_by_month)
+
+# Visualisation
+fig, ax = plt.subplots(figsize=(14, 6))
+reviews_by_month.plot(ax=ax, color='steelblue', marker='o')
+ax.set_title('Évolution du nombre d\'avis au fil du temps')
+ax.set_xlabel('Mois')
+ax.set_ylabel('Nombre d\'avis')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig('images/reviews_timeline.png', dpi=300)
+plt.show()
+```
+
+---
+
+### **Analyse 5 : Longueur des Commentaires**
+
+```python
+# 📝 Analyse des commentaires
+# Créer une colonne pour la longueur des commentaires
+df_reviews['comment_length'] = df_reviews['review_comment_title'].fillna('').str.len()
+
+print("Statistiques sur la longueur des commentaires:")
+print(df_reviews['comment_length'].describe())
+
+# Relation entre longueur et score
+fig, ax = plt.subplots(figsize=(10, 6))
+df_reviews.boxplot(column='comment_length', by='review_score', ax=ax)
+ax.set_title('Longueur des commentaires par score d\'avis')
+ax.set_xlabel('Score d\'avis')
+ax.set_ylabel('Longueur du commentaire')
+plt.suptitle('')  # Supprimer le titre auto
+plt.tight_layout()
+plt.savefig('images/comment_length_by_score.png', dpi=300)
+plt.show()
+
+# Pourcentage d'avis avec commentaires
+with_comments = (df_reviews['comment_length'] > 0).sum()
+print(f"\n{with_comments} avis avec commentaires ({with_comments/len(df_reviews)*100:.1f}%)")
+```
+
+---
+
+### **Analyse 6 : Analyse par Scores**
+
+```python
+# 🔍 Creuser dans chaque score
+for score in sorted(df_reviews['review_score'].unique()):
+    count = (df_reviews['review_score'] == score).sum()
+    percent = count / len(df_reviews) * 100
+    print(f"Score {score} ★: {count} avis ({percent:.1f}%)")
+```
+
+---
+
+## 📊 Visualisations
+
+### Phase 5 : Créer des dashboards visuels
+
+```python
+# Dashboard complet
+fig = plt.figure(figsize=(16, 12))
+
+# Subplot 1: Distribution des scores
+ax1 = plt.subplot(2, 3, 1)
+df_reviews['review_score'].value_counts().sort_index().plot(kind='bar', ax=ax1, color='skyblue')
+ax1.set_title('Distribution des Notes')
+ax1.set_xlabel('Score')
+ax1.set_ylabel('Compte')
+
+# Subplot 2: Top États Clients
+ax2 = plt.subplot(2, 3, 2)
+df_customers['customer_state'].value_counts().head(10).plot(kind='barh', ax=ax2, color='coral')
+ax2.set_title('Top 10 États - Clients')
+
+# Subplot 3: Top États Vendeurs
+ax3 = plt.subplot(2, 3, 3)
+df_sellers['seller_state'].value_counts().head(10).plot(kind='barh', ax=ax3, color='lightgreen')
+ax3.set_title('Top 10 États - Vendeurs')
+
+# Subplot 4: Satisfaction
+ax4 = plt.subplot(2, 3, 4)
+satisfaction_data = pd.Series([
+    (df_reviews['review_score'] < 3).sum(),
+    ((df_reviews['review_score'] >= 3) & (df_reviews['review_score'] < 4)).sum(),
+    ((df_reviews['review_score'] >= 4)).sum()
+], index=['Bas (1-2)', 'Moyen (3)', 'Haut (4-5)'])
+satisfaction_data.plot(kind='pie', ax=ax4, autopct='%1.1f%%')
+ax4.set_title('Segmentation Satisfaction')
+
+# Subplot 5: Tendance temporelle
+ax5 = plt.subplot(2, 3, 5)
+df_reviews['review_creation_date'].dt.to_period('M').value_counts().sort_index().plot(ax=ax5, color='purple')
+ax5.set_title('Évolution des Avis dans le Temps')
+ax5.set_xlabel('Période')
+ax5.set_ylabel('Nombre d\'avis')
+plt.setp(ax5.xaxis.get_majorticklabels(), rotation=45)
+
+# Subplot 6: Statistiques
+ax6 = plt.subplot(2, 3, 6)
+ax6.axis('off')
+stats_text = f"""
+STATISTIQUES CLÉS
+
+📊 Données
+• Clients: {len(df_customers):,}
+• Avis: {len(df_reviews):,}
+• Vendeurs: {len(df_sellers):,}
+
+⭐ Satisfaction
+• Note moyenne: {df_reviews['review_score'].mean():.2f}/5
+• % Satisfaits: {(df_reviews['review_score'] >= 4).sum()/len(df_reviews)*100:.1f}%
+
+📍 Géographie
+• États uniques: {df_customers['customer_state'].nunique()}
+• Villes uniques: {df_customers['customer_city'].nunique()}
+"""
+ax6.text(0.1, 0.5, stats_text, fontsize=11, family='monospace', verticalalignment='center')
+
+plt.tight_layout()
+plt.savefig('images/dashboard_overview.png', dpi=300, bbox_inches='tight')
+plt.show()
+```
+
+---
+
+## 💡 Insights Finaux
+
+### Phase 6 : Générer des conclusions
+
+#### Notebook : `Synthesis.ipynb`
+
+```python
+# RÉSUMÉ ANALYTIQUE
+
+print("""
+╔════════════════════════════════════════════════════════╗
+║          RAPPORT D'ANALYSE FINALE - OLIST              ║
+╚════════════════════════════════════════════════════════╝
+
+1. SATISFACTION CLIENT ⭐
+   ✓ Score moyen: {:.2f}/5
+   ✓ {:.1f}% des clients sont satisfaits (4-5 étoiles)
+   ✓ Distribution très positive (skewness vers les notes élevées)
+
+2. RÉPARTITION GÉOGRAPHIQUE 📍
+   ✓ {:.0f} états couverts
+   ✓ {:.0f} villes différentes
+   ✓ Les clients se concentrent dans les états du SE/S
+
+3. BASE DE VENDEURS 🏪
+   ✓ {:.0f} vendeurs actifs
+   ✓ Distribution peu uniforme (concentration régionale)
+   ✓ Opportunités d'expansion dans certaines régions
+
+4. TENDANCES TEMPORELLES 📈
+   ✓ Augmentation progressive du nombre d'avis
+   ✓ Saisonnalité possible (à investiguer)
+   ✓ Base de données en croissance
+
+5. QUALITÉ DES DONNÉES 📊
+   ✓ Complétude: {:.1f}%
+   ✓ Doublons: Supprimés
+   ✓ Prête pour analyses avancées
+
+PROCHAINES ACTIONS 🎯
+→ Analyse de corrélation avancée
+→ Modélisation prédictive
+→ Segmentation client (RFM)
+→ Détection d'anomalies
+""".format(
+    df_reviews['review_score'].mean(),
+    (df_reviews['review_score'] >= 4).sum()/len(df_reviews)*100,
+    df_customers['customer_state'].nunique(),
+    df_customers['customer_city'].nunique(),
+    len(df_sellers),
+    (1 - df_customers.isnull().sum().sum() / (len(df_customers) * len(df_customers.columns))) * 100
+))
+```
+
+---
+
+## 📝 Checkpoint après chaque phase
+
+```python
+# Après CHAQUE notebook, exécutez:
+
+# Sauvegarder les données intermédiaires
+df_processed.to_csv(f'data/processed/checkpoint_{phase_number}.csv', index=False)
+
+# Documenter les étapes
+with open('reports/analysis_log.txt', 'a') as f:
+    f.write(f"\n✓ Phase {phase_number}: Complétée le {pd.Timestamp.now()}")
+
+print(f"✅ Checkpoint {phase_number} sauvegardé")
+```
+
+---
+
+## 🎯 Résumé des Phases
+
+| Phase | Notebook | Objectif | Output |
+|-------|----------|----------|--------|
+| 1 | 01_data_cleaning | Charger & nettoyer | `data/processed/*_cleaned.csv` |
+| 2 | 02_exploratory_analysis | Explorer distributions | Statistiques descriptives |
+| 3 | 03_sales_analysis | Analyser ventes | Graphiques ventes |
+| 4 | 04_customer_analysis | Profiler clients | Segmentation clients |
+| 5 | 05_delivery_analysis | Analyser logistique | Métriques logistiques |
+| 6 | 06_reviews_analysis | Analyser satisfaction | Insights satisfaction |
+
+---
+
+## 📚 Ressources Python
+
+```python
+# Import standards pour tous les notebooks
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+from datetime import datetime
+import warnings
+warnings.filterwarnings('ignore')
+
+# Configuration
+pd.set_option('display.max_columns', None)
+plt.style.use('seaborn-v0_8-darkgrid')
+sns.set_palette("husl")
+```
 
 ---
 
 **Bonne analyse ! 🚀📊**
 
-*Dernière mise à jour : Juin 2026*
+*Commencez par le Notebook 01 !*
